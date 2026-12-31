@@ -1,0 +1,12 @@
+EVALUATE
+FILTER (
+	SUMMARIZECOLUMNS (
+		dim_location[site_name],
+		fact_engagement_survey[wave_close_date],
+		TREATAS ( { "Store" }, dim_location[site_type] ),
+		"eNPS score", [eNPS],
+		"NextSixMonths", [Vol Turnover 6M After Survey]
+	),
+	NOT ISBLANK ( [eNPS score] ) && NOT ISBLANK ( [NextSixMonths] )
+)
+ORDER BY fact_engagement_survey[wave_close_date], dim_location[site_name]

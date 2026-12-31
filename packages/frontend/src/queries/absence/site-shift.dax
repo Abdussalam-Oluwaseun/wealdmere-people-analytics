@@ -1,0 +1,8 @@
+EVALUATE
+SUMMARIZECOLUMNS (
+	dim_location[site_type],
+	fact_headcount_monthly[shift],
+	"Rate", [Sickness Absence Rate],
+	"DaysLost", CALCULATE ( [Sickness Days Lost], TREATAS ( VALUES ( fact_headcount_monthly[shift] ), fact_absence[shift] ) )
+)
+ORDER BY dim_location[site_type], fact_headcount_monthly[shift]

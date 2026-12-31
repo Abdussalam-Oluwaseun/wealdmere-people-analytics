@@ -1,0 +1,11 @@
+EVALUATE
+SUMMARIZECOLUMNS (
+	dim_employee[leaver_reason],
+	dim_date[reset_period],
+	TREATAS ( { "Store" }, dim_location[site_type] ),
+	TREATAS ( { "Pre-Reset", "Post-Reset" }, dim_date[reset_period] ),
+	"Leavers", [Vol Leavers],
+	"Turnover", [Vol Turnover Annualised],
+	"Share", [Vol Leaver Reason Share]
+)
+ORDER BY dim_employee[leaver_reason], dim_date[reset_period]

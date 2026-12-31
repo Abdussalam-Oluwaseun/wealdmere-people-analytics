@@ -1,0 +1,95 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
+  "description": "Average store scores for five survey statements by wave",
+  "transform": [
+    {
+      "calculate": "timeFormat(toDate(datum.Wave), '%b %Y')",
+      "as": "WaveLabel"
+    },
+    {
+      "calculate": "['Rota and hours', 'Fair pay', 'Career', 'Manager', 'Wellbeing']",
+      "as": "Statement"
+    },
+    {
+      "calculate": "[datum['Rota and hours'], datum['Fair pay'], datum['Career'], datum['Manager'], datum['Wellbeing']]",
+      "as": "Score"
+    },
+    {
+      "flatten": [
+        "Statement",
+        "Score"
+      ]
+    }
+  ],
+  "mark": {
+    "type": "line",
+    "strokeWidth": 2,
+    "point": {
+      "size": 45,
+      "filled": true
+    },
+    "tooltip": true
+  },
+  "encoding": {
+    "x": {
+      "field": "WaveLabel",
+      "type": "ordinal",
+      "sort": {
+        "field": "Wave"
+      },
+      "axis": {
+        "title": null,
+        "labelAngle": 0
+      }
+    },
+    "y": {
+      "field": "Score",
+      "type": "quantitative",
+      "scale": {
+        "domain": [
+          2.5,
+          4.5
+        ]
+      },
+      "axis": {
+        "title": "Average score, 1 to 5",
+        "format": ".1f",
+        "tickCount": 5
+      }
+    },
+    "color": {
+      "field": "Statement",
+      "type": "nominal",
+      "scale": {
+        "domain": [
+          "Rota and hours",
+          "Fair pay",
+          "Career",
+          "Manager",
+          "Wellbeing"
+        ]
+      },
+      "legend": {
+        "title": null,
+        "orient": "top",
+        "columns": 2
+      }
+    },
+    "tooltip": [
+      {
+        "field": "Statement",
+        "type": "nominal"
+      },
+      {
+        "field": "WaveLabel",
+        "type": "ordinal",
+        "title": "Survey"
+      },
+      {
+        "field": "Score",
+        "type": "quantitative",
+        "format": ".2f"
+      }
+    ]
+  }
+}

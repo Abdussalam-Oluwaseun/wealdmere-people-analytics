@@ -1,0 +1,12 @@
+EVALUATE
+SUMMARIZECOLUMNS (
+	fact_engagement_survey[wave_close_date],
+	TREATAS ( { "Store" }, dim_location[site_type] ),
+	"eNPS score", [eNPS],
+	"Rota", [Avg Rota and Hours Score],
+	"FairPay", [Avg Fair Pay Score],
+	"Career", [Avg Career Score],
+	"Manager", [Avg Manager Score],
+	"Wellbeing", [Avg Wellbeing Score]
+)
+ORDER BY fact_engagement_survey[wave_close_date]

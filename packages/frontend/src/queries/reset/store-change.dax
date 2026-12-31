@@ -1,0 +1,9 @@
+EVALUATE
+SUMMARIZECOLUMNS (
+	dim_location[site_name],
+	TREATAS ( { "Store" }, dim_location[site_type] ),
+	"Before", [Vol Turnover Pre-Reset],
+	"After", [Vol Turnover Post-Reset],
+	"Change", [Vol Turnover Change]
+)
+ORDER BY dim_location[site_name]

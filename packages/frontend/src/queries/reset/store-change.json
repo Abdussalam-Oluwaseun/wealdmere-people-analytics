@@ -1,0 +1,76 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
+  "description": "Change in annualised voluntary turnover for every store",
+  "transform": [
+    {
+      "calculate": "datum.Change > 0 ? 'Turnover rose' : 'Turnover fell'",
+      "as": "Direction"
+    }
+  ],
+  "mark": {
+    "type": "bar",
+    "tooltip": true
+  },
+  "encoding": {
+    "x": {
+      "field": "Store",
+      "type": "nominal",
+      "sort": {
+        "field": "Change",
+        "order": "ascending"
+      },
+      "axis": {
+        "title": null,
+        "labelAngle": -90,
+        "labelFontSize": 10,
+        "labelLimit": 110,
+        "labelOverlap": false,
+        "ticks": false
+      },
+      "scale": {
+        "paddingInner": 0.28,
+        "paddingOuter": 0.2,
+        "round": false
+      }
+    },
+    "y": {
+      "field": "Change",
+      "type": "quantitative",
+      "axis": {
+        "tickCount": 6
+      }
+    },
+    "color": {
+      "field": "Direction",
+      "type": "nominal",
+      "scale": {
+        "domain": [
+          "Turnover fell",
+          "Turnover rose"
+        ]
+      },
+      "legend": {
+        "title": null,
+        "orient": "top"
+      }
+    },
+    "tooltip": [
+      {
+        "field": "Store",
+        "type": "nominal"
+      },
+      {
+        "field": "Before",
+        "type": "quantitative"
+      },
+      {
+        "field": "After",
+        "type": "quantitative"
+      },
+      {
+        "field": "Change",
+        "type": "quantitative"
+      }
+    ]
+  }
+}

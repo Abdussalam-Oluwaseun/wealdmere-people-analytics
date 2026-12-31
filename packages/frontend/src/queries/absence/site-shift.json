@@ -1,0 +1,66 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
+  "description": "Sickness absence rate by site type and shift",
+  "transform": [
+    {
+      "calculate": "datum.Site === 'Distribution Centre' ? datum.Site + ', ' + lower(datum.Shift) + 's' : datum.Site",
+      "as": "SiteShift"
+    }
+  ],
+  "encoding": {
+    "y": {
+      "field": "SiteShift",
+      "type": "nominal",
+      "sort": "-x",
+      "axis": {
+        "title": null,
+        "labelLimit": 220
+      }
+    },
+    "x": {
+      "field": "Rate",
+      "type": "quantitative",
+      "axis": {
+        "title": null,
+        "grid": false,
+        "labels": false,
+        "ticks": false,
+        "domain": false
+      },
+      "scale": {
+        "zero": true,
+        "nice": false,
+        "range": [
+          0,
+          {
+            "expr": "max(width - 48, 40)"
+          }
+        ]
+      }
+    }
+  },
+  "layer": [
+    {
+      "mark": {
+        "type": "bar",
+        "tooltip": true,
+        "height": {
+          "band": 0.62
+        },
+        "cornerRadiusEnd": 4
+      }
+    },
+    {
+      "mark": {
+        "type": "text",
+        "style": "labelHorizontal"
+      },
+      "encoding": {
+        "text": {
+          "field": "Rate",
+          "type": "quantitative"
+        }
+      }
+    }
+  ]
+}

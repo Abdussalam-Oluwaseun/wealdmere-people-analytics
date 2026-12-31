@@ -1,0 +1,7 @@
+EVALUATE
+SUMMARIZECOLUMNS (
+	fact_headcount_monthly[age_band],
+	"Rate", [Vol Turnover Annualised],
+	"Leavers", [Vol Leavers]
+)
+ORDER BY fact_headcount_monthly[age_band]

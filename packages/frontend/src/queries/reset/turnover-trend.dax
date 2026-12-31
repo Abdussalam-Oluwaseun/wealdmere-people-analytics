@@ -1,0 +1,8 @@
+EVALUATE
+SUMMARIZECOLUMNS (
+	dim_date[month_end_date],
+	dim_date[reset_period],
+	/*__FILTER_ARGUMENTS__*/"Stores", CALCULATE ( [Vol Turnover Annualised], KEEPFILTERS ( dim_location[site_type] = "Store" ) ),
+	"Comparison sites", CALCULATE ( [Vol Turnover Annualised], REMOVEFILTERS ( dim_location ), dim_location[site_type] IN { "Distribution Centre", "Contact Centre" } )
+)
+ORDER BY dim_date[month_end_date]

@@ -1,0 +1,9 @@
+EVALUATE
+SUMMARIZECOLUMNS (
+	dim_location[site_type],
+	fact_headcount_monthly[shift],
+	"FemaleShare", [Female Share - Apr 2026],
+	"Women", [Female Headcount - Apr 2026],
+	"Men", [Male Headcount - Apr 2026]
+)
+ORDER BY dim_location[site_type], fact_headcount_monthly[shift]

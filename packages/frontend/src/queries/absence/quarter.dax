@@ -1,0 +1,6 @@
+EVALUATE
+SUMMARIZECOLUMNS (
+	dim_date[quarter_of_year],
+	"Rate", [Sickness Absence Rate]
+)
+ORDER BY dim_date[quarter_of_year]

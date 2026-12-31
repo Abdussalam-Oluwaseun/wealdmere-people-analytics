@@ -1,0 +1,95 @@
+DEFINE
+	VAR Stores = TREATAS ( { "Store" }, dim_location[site_type] )
+	VAR PayAndHours = TREATAS ( { "Pay", "Hours and Scheduling" }, dim_employee[leaver_reason] )
+	VAR FirstWave = MIN ( fact_engagement_survey[wave_close_date] )
+	VAR LastWave = MAX ( fact_engagement_survey[wave_close_date] )
+	VAR StoreChanges =
+		ADDCOLUMNS (
+			CALCULATETABLE ( VALUES ( dim_location[site_name] ), Stores ),
+			"@change", [Vol Turnover Change]
+		)
+	VAR FirstYearBySource =
+		FILTER (
+			ADDCOLUMNS ( VALUES ( dim_employee[recruitment_source] ), "@rate", [First-Year Resignation Rate] ),
+			NOT ISBLANK ( [@rate] )
+		)
+	VAR TurnoverByAge =
+		ADDCOLUMNS ( VALUES ( fact_headcount_monthly[age_band] ), "@rate", [Vol Turnover Annualised] )
+	VAR AcceptanceBySource =
+		FILTER (
+			ADDCOLUMNS ( VALUES ( fact_recruitment[recruitment_source] ), "@rate", [Offer Acceptance Rate External] ),
+			NOT ISBLANK ( [@rate] )
+		)
+	VAR DaysByFamily =
+		FILTER (
+			ADDCOLUMNS ( VALUES ( dim_job[job_family] ), "@days", [Median Days to Fill External] ),
+			NOT ISBLANK ( [@days] )
+		)
+	VAR AbsenceBySiteShift =
+		ADDCOLUMNS (
+			SUMMARIZE ( fact_headcount_monthly, dim_location[site_type], fact_headcount_monthly[shift] ),
+			"@rate", [Sickness Absence Rate]
+		)
+	VAR AbsenceByQuarter =
+		ADDCOLUMNS ( VALUES ( dim_date[quarter_of_year] ), "@rate", [Sickness Absence Rate] )
+	VAR GapByGrade =
+		FILTER (
+			ADDCOLUMNS ( VALUES ( dim_grade[grade_code] ), "@gap", [Gender Pay Gap - Apr 2026] ),
+			NOT ISBLANK ( [@gap] )
+		)
+	VAR PostReasons =
+		FILTER (
+			ADDCOLUMNS (
+				VALUES ( dim_employee[leaver_reason] ),
+				"@share", CALCULATE ( [Vol Leaver Reason Share], Stores, dim_date[reset_period] = "Post-Reset" )
+			),
+			NOT ISBLANK ( [@share] )
+		)
+EVALUATE
+ROW (
+	"StorePre", CALCULATE ( [Vol Turnover Pre-Reset], Stores ),
+	"StorePost", CALCULATE ( [Vol Turnover Post-Reset], Stores ),
+	"StoreChange", CALCULATE ( [Vol Turnover Change], Stores ),
+	"ComparisonChange", [Vol Turnover Change - Comparison Sites],
+	"ResetEffect", [Store Reset Effect],
+	"StoresTotal", COUNTROWS ( StoreChanges ),
+	"StoresImproved", COUNTROWS ( FILTER ( StoreChanges, [@change] < 0 ) ) + 0,
+	"StoresWorse", COUNTROWS ( FILTER ( StoreChanges, [@change] > 0 ) ) + 0,
+	"PayHoursPre", CALCULATE ( [Vol Turnover Pre-Reset], Stores, PayAndHours ),
+	"PayHoursPost", CALCULATE ( [Vol Turnover Post-Reset], Stores, PayAndHours ),
+	"TopReasonPost", MAXX ( TOPN ( 1, PostReasons, [@share], DESC ), dim_employee[leaver_reason] ),
+	"TopReasonPostShare", MAXX ( PostReasons, [@share] ),
+	"StoreEnpsFirst", CALCULATE ( [eNPS], Stores, fact_engagement_survey[wave_close_date] = FirstWave ),
+	"StoreEnpsLast", CALCULATE ( [eNPS], Stores, fact_engagement_survey[wave_close_date] = LastWave ),
+	"CompanyTurnover", [Vol Turnover Annualised],
+	"FirstYearShare", [First-Year Share of Vol Leavers],
+	"FirstYearRate", [First-Year Resignation Rate],
+	"BestSource", MAXX ( TOPN ( 1, FirstYearBySource, [@rate], ASC ), dim_employee[recruitment_source] ),
+	"BestSourceRate", MINX ( FirstYearBySource, [@rate] ),
+	"WorstSource", MAXX ( TOPN ( 1, FirstYearBySource, [@rate], DESC ), dim_employee[recruitment_source] ),
+	"WorstSourceRate", MAXX ( FirstYearBySource, [@rate] ),
+	"TopAge", MAXX ( TOPN ( 1, TurnoverByAge, [@rate], DESC ), fact_headcount_monthly[age_band] ),
+	"TopAgeRate", MAXX ( TurnoverByAge, [@rate] ),
+	"AcceptanceExternal", [Offer Acceptance Rate External],
+	"BestAcceptSource", MAXX ( TOPN ( 1, AcceptanceBySource, [@rate], DESC ), fact_recruitment[recruitment_source] ),
+	"BestAcceptRate", MAXX ( AcceptanceBySource, [@rate] ),
+	"SlowFamily", MAXX ( TOPN ( 1, DaysByFamily, [@days], DESC ), dim_job[job_family] ),
+	"SlowDays", MAXX ( DaysByFamily, [@days] ),
+	"FastFamily", MAXX ( TOPN ( 1, DaysByFamily, [@days], ASC ), dim_job[job_family] ),
+	"FastDays", MINX ( DaysByFamily, [@days] ),
+	"AbsenceRate", [Sickness Absence Rate],
+	"TopAbsenceSite", MAXX ( TOPN ( 1, AbsenceBySiteShift, [@rate], DESC ), dim_location[site_type] ),
+	"TopAbsenceShift", MAXX ( TOPN ( 1, AbsenceBySiteShift, [@rate], DESC ), fact_headcount_monthly[shift] ),
+	"TopAbsenceRate", MAXX ( AbsenceBySiteShift, [@rate] ),
+	"TopQuarter", MAXX ( TOPN ( 1, AbsenceByQuarter, [@rate], DESC ), dim_date[quarter_of_year] ),
+	"TopQuarterRate", MAXX ( AbsenceByQuarter, [@rate] ),
+	"PayGap", [Gender Pay Gap - Apr 2026],
+	"MedianMale", [Median Male Hourly Pay - Apr 2026],
+	"MedianFemale", [Median Female Hourly Pay - Apr 2026],
+	"TopGapGrade", MAXX ( TOPN ( 1, GapByGrade, [@gap], DESC ), dim_grade[grade_code] ),
+	"TopGradeGap", MAXX ( GapByGrade, [@gap] ),
+	"EntryGradeGap", MAXX ( FILTER ( GapByGrade, dim_grade[grade_code] IN { "G1", "G2", "G3" } ), ABS ( [@gap] ) ),
+	"FemaleShareAll", [Female Share - Apr 2026],
+	"FemaleShareG1", CALCULATE ( [Female Share - Apr 2026], dim_grade[grade_code] = "G1" ),
+	"FemaleShareSenior", CALCULATE ( [Female Share - Apr 2026], dim_grade[grade_code] IN { "G5", "G6", "G7", "G8" } )
+)

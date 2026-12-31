@@ -1,0 +1,149 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
+  "description": "Monthly annualised voluntary turnover, stores and comparison sites",
+  "transform": [
+    {
+      "calculate": "datetime(year(toDate(datum.Month)), month(toDate(datum.Month)), 1)",
+      "as": "MonthDate"
+    },
+    {
+      "calculate": "isValid(datum.StoreRate) ? datum.StoreRate : 0",
+      "as": "Stores"
+    },
+    {
+      "calculate": "isValid(datum.ComparisonRate) ? datum.ComparisonRate : 0",
+      "as": "Comparison sites"
+    }
+  ],
+  "layer": [
+    {
+      "transform": [
+        {
+          "filter": "datum.Period === 'Transition'"
+        },
+        {
+          "aggregate": [
+            {
+              "op": "min",
+              "field": "MonthDate",
+              "as": "FirstMonth"
+            },
+            {
+              "op": "max",
+              "field": "MonthDate",
+              "as": "LastMonth"
+            }
+          ]
+        },
+        {
+          "calculate": "toDate(datum.FirstMonth)",
+          "as": "From"
+        },
+        {
+          "calculate": "toDate(datum.LastMonth)",
+          "as": "To"
+        }
+      ],
+      "mark": {
+        "type": "rect",
+        "opacity": 0.12,
+        "color": "gray"
+      },
+      "encoding": {
+        "x": {
+          "field": "From",
+          "type": "temporal"
+        },
+        "x2": {
+          "field": "To"
+        }
+      }
+    },
+    {
+      "transform": [
+        {
+          "calculate": "['Stores', 'Comparison sites']",
+          "as": "Group"
+        },
+        {
+          "calculate": "[datum['Stores'], datum['Comparison sites']]",
+          "as": "Turnover"
+        },
+        {
+          "flatten": [
+            "Group",
+            "Turnover"
+          ]
+        }
+      ],
+      "mark": {
+        "type": "line",
+        "strokeWidth": 2,
+        "point": {
+          "size": 28,
+          "filled": true
+        },
+        "tooltip": true
+      },
+      "encoding": {
+        "x": {
+          "field": "MonthDate",
+          "type": "temporal",
+          "axis": {
+            "title": null,
+            "format": "%b %Y",
+            "labelAngle": 0,
+            "tickCount": 8,
+            "grid": false
+          }
+        },
+        "y": {
+          "field": "Turnover",
+          "type": "quantitative",
+          "axis": {
+            "title": "Annualised voluntary turnover",
+            "format": ".0%",
+            "tickCount": 5
+          },
+          "scale": {
+            "zero": true
+          }
+        },
+        "color": {
+          "field": "Group",
+          "type": "nominal",
+          "scale": {
+            "domain": [
+              "Stores",
+              "Comparison sites"
+            ]
+          },
+          "legend": {
+            "title": null,
+            "orient": "top",
+            "columns": 2
+          }
+        },
+        "tooltip": [
+          {
+            "field": "MonthDate",
+            "type": "temporal",
+            "title": "Month",
+            "format": "%B %Y"
+          },
+          {
+            "field": "Group",
+            "type": "nominal",
+            "title": "Group"
+          },
+          {
+            "field": "Turnover",
+            "type": "quantitative",
+            "title": "Annualised turnover",
+            "format": ".1%"
+          }
+        ]
+      }
+    }
+  ]
+}

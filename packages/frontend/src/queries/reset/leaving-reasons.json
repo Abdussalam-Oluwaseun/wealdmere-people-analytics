@@ -1,0 +1,89 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
+  "description": "Store turnover by leaving reason before and after the reset",
+  "transform": [
+    {
+      "calculate": "datum.Period === 'Pre-Reset' ? 'Before reset' : 'After reset'",
+      "as": "When"
+    }
+  ],
+  "mark": {
+    "type": "bar",
+    "tooltip": true,
+    "cornerRadiusEnd": 3
+  },
+  "encoding": {
+    "y": {
+      "field": "Reason",
+      "type": "nominal",
+      "sort": {
+        "field": "Turnover",
+        "op": "max",
+        "order": "descending"
+      },
+      "axis": {
+        "title": null,
+        "labelLimit": 200
+      }
+    },
+    "yOffset": {
+      "field": "When",
+      "type": "nominal",
+      "scale": {
+        "domain": [
+          "Before reset",
+          "After reset"
+        ]
+      }
+    },
+    "x": {
+      "field": "Turnover",
+      "type": "quantitative",
+      "axis": {
+        "tickCount": 5
+      }
+    },
+    "color": {
+      "field": "When",
+      "type": "nominal",
+      "scale": {
+        "domain": [
+          "After reset",
+          "Before reset"
+        ]
+      },
+      "legend": {
+        "title": null,
+        "orient": "top",
+        "values": [
+          "Before reset",
+          "After reset"
+        ],
+        "columns": 2
+      }
+    },
+    "tooltip": [
+      {
+        "field": "Reason",
+        "type": "nominal"
+      },
+      {
+        "field": "When",
+        "type": "nominal",
+        "title": "Period"
+      },
+      {
+        "field": "Turnover",
+        "type": "quantitative"
+      },
+      {
+        "field": "Share",
+        "type": "quantitative"
+      },
+      {
+        "field": "Leavers",
+        "type": "quantitative"
+      }
+    ]
+  }
+}

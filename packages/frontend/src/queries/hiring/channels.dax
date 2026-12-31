@@ -1,0 +1,11 @@
+EVALUATE
+SUMMARIZECOLUMNS (
+	fact_recruitment[recruitment_source],
+	"Acceptance", [Offer Acceptance Rate External],
+	"FirstYear",
+		CALCULATE (
+			[First-Year Resignation Rate],
+			TREATAS ( VALUES ( fact_recruitment[recruitment_source] ), dim_employee[recruitment_source] )
+		)
+)
+ORDER BY fact_recruitment[recruitment_source]

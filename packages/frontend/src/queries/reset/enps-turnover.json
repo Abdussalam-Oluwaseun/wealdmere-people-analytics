@@ -1,0 +1,82 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
+  "description": "Store eNPS against annualised turnover in the following six months",
+  "transform": [
+    {
+      "calculate": "timeFormat(toDate(datum.Wave), '%B %Y')",
+      "as": "WaveLabel"
+    }
+  ],
+  "mark": {
+    "type": "point",
+    "filled": true,
+    "size": 60,
+    "opacity": 0.85,
+    "tooltip": true
+  },
+  "encoding": {
+    "x": {
+      "field": "eNPS",
+      "type": "quantitative",
+      "scale": {
+        "zero": false
+      }
+    },
+    "y": {
+      "field": "NextSixMonths",
+      "type": "quantitative",
+      "axis": {
+        "tickCount": 5
+      }
+    },
+    "color": {
+      "field": "WaveLabel",
+      "type": "nominal",
+      "scale": {
+        "domain": [
+          "October 2025",
+          "October 2024"
+        ]
+      },
+      "legend": {
+        "title": null,
+        "orient": "top",
+        "columns": 2
+      }
+    },
+    "shape": {
+      "field": "WaveLabel",
+      "type": "nominal",
+      "scale": {
+        "domain": [
+          "October 2025",
+          "October 2024"
+        ]
+      },
+      "legend": {
+        "title": null,
+        "orient": "top",
+        "columns": 2
+      }
+    },
+    "tooltip": [
+      {
+        "field": "Store",
+        "type": "nominal"
+      },
+      {
+        "field": "WaveLabel",
+        "type": "nominal",
+        "title": "Survey"
+      },
+      {
+        "field": "eNPS",
+        "type": "quantitative"
+      },
+      {
+        "field": "NextSixMonths",
+        "type": "quantitative"
+      }
+    ]
+  }
+}

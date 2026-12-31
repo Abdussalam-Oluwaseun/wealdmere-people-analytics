@@ -1,0 +1,60 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
+  "description": "Annualised voluntary turnover by age band",
+  "encoding": {
+    "y": {
+      "field": "Age",
+      "type": "nominal",
+      "sort": "ascending",
+      "axis": {
+        "title": null,
+        "labelLimit": 220
+      }
+    },
+    "x": {
+      "field": "Rate",
+      "type": "quantitative",
+      "axis": {
+        "title": null,
+        "grid": false,
+        "labels": false,
+        "ticks": false,
+        "domain": false
+      },
+      "scale": {
+        "zero": true,
+        "nice": false,
+        "range": [
+          0,
+          {
+            "expr": "max(width - 48, 40)"
+          }
+        ]
+      }
+    }
+  },
+  "layer": [
+    {
+      "mark": {
+        "type": "bar",
+        "tooltip": true,
+        "height": {
+          "band": 0.62
+        },
+        "cornerRadiusEnd": 4
+      }
+    },
+    {
+      "mark": {
+        "type": "text",
+        "style": "labelHorizontal"
+      },
+      "encoding": {
+        "text": {
+          "field": "Rate",
+          "type": "quantitative"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+DEFINE
+	VAR Pairs =
+		FILTER (
+			SUMMARIZECOLUMNS (
+				dim_location[site_name],
+				fact_engagement_survey[wave_close_date],
+				TREATAS ( { "Store" }, dim_location[site_type] ),
+				"@enps", [eNPS],
+				"@turnover", [Vol Turnover 6M After Survey]
+			),
+			NOT ISBLANK ( [@enps] ) && NOT ISBLANK ( [@turnover] )
+		)
+EVALUATE
+ADDCOLUMNS (
+	SUMMARIZE ( Pairs, fact_engagement_survey[wave_close_date] ),
+	"Stores",
+		VAR Wave = fact_engagement_survey[wave_close_date]
+		RETURN COUNTROWS ( FILTER ( Pairs, fact_engagement_survey[wave_close_date] = Wave ) ),
+	"Correlation",
+		VAR Wave = fact_engagement_survey[wave_close_date]
+		VAR T = FILTER ( Pairs, fact_engagement_survey[wave_close_date] = Wave )
+		VAR MeanX = AVERAGEX ( T, [@enps] )
+		VAR MeanY = AVERAGEX ( T, [@turnover] )
+		RETURN
+			DIVIDE (
+				SUMX ( T, ( [@enps] - MeanX ) * ( [@turnover] - MeanY ) ),
+				SQRT ( SUMX ( T, ( [@enps] - MeanX ) ^ 2 ) * SUMX ( T, ( [@turnover] - MeanY ) ^ 2 ) )
+			)
+)
+ORDER BY fact_engagement_survey[wave_close_date]

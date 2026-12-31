@@ -1,0 +1,9 @@
+EVALUATE
+SUMMARIZECOLUMNS (
+	dim_grade[grade_code],
+	"Men", [Male Headcount - Apr 2026],
+	"Women", [Female Headcount - Apr 2026],
+	"FemaleShare", [Female Share - Apr 2026],
+	"Gap", [Gender Pay Gap - Apr 2026]
+)
+ORDER BY dim_grade[grade_code]

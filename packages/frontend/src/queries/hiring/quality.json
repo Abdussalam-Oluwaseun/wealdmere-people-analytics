@@ -1,0 +1,89 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
+  "description": "Offer acceptance against first-year resignation by source",
+  "encoding": {
+    "x": {
+      "field": "Acceptance",
+      "type": "quantitative",
+      "scale": {
+        "zero": false,
+        "padding": 30
+      }
+    },
+    "y": {
+      "field": "FirstYear",
+      "type": "quantitative",
+      "scale": {
+        "zero": true,
+        "nice": true
+      }
+    }
+  },
+  "layer": [
+    {
+      "mark": {
+        "type": "point",
+        "filled": true,
+        "size": 110,
+        "opacity": 1,
+        "tooltip": true
+      },
+      "encoding": {
+        "detail": {
+          "field": "Source",
+          "type": "nominal"
+        }
+      }
+    },
+    {
+      "mark": {
+        "type": "text",
+        "dy": -13
+      },
+      "encoding": {
+        "text": {
+          "field": "Source",
+          "type": "nominal"
+        }
+      },
+      "transform": [
+        {
+          "filter": "datum.Rank % 2 === 1"
+        }
+      ]
+    },
+    {
+      "mark": {
+        "type": "text",
+        "dy": 15
+      },
+      "encoding": {
+        "text": {
+          "field": "Source",
+          "type": "nominal"
+        }
+      },
+      "transform": [
+        {
+          "filter": "datum.Rank % 2 === 0"
+        }
+      ]
+    }
+  ],
+  "transform": [
+    {
+      "window": [
+        {
+          "op": "row_number",
+          "as": "Rank"
+        }
+      ],
+      "sort": [
+        {
+          "field": "FirstYear",
+          "order": "descending"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
+  "description": "Median days to fill by job family",
+  "encoding": {
+    "y": {
+      "field": "Family",
+      "type": "nominal",
+      "sort": "-x",
+      "axis": {
+        "title": null,
+        "labelLimit": 220
+      }
+    },
+    "x": {
+      "field": "Days",
+      "type": "quantitative",
+      "axis": {
+        "title": null,
+        "grid": false,
+        "labels": false,
+        "ticks": false,
+        "domain": false
+      },
+      "scale": {
+        "zero": true,
+        "nice": false,
+        "range": [
+          0,
+          {
+            "expr": "max(width - 48, 40)"
+          }
+        ]
+      }
+    }
+  },
+  "layer": [
+    {
+      "mark": {
+        "type": "bar",
+        "tooltip": true,
+        "height": {
+          "band": 0.62
+        },
+        "cornerRadiusEnd": 4
+      }
+    },
+    {
+      "mark": {
+        "type": "text",
+        "style": "labelHorizontal"
+      },
+      "encoding": {
+        "text": {
+          "field": "Days",
+          "type": "quantitative"
+        }
+      }
+    }
+  ]
+}

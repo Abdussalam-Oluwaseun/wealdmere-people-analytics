@@ -1,0 +1,7 @@
+EVALUATE
+SUMMARIZECOLUMNS (
+	dim_employee[recruitment_source],
+	"Rate", [First-Year Resignation Rate],
+	"Hires", [First-Year Hire Cohort]
+)
+ORDER BY dim_employee[recruitment_source]
